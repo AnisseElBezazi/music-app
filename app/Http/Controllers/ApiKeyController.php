@@ -47,7 +47,6 @@ class ApiKeyController extends Controller
             'key' => hash('sha256', $key),
         ]);
 
-        // Bonus : on ne stocke que le hash, la clé en clair n'est affichée qu'une seule fois
         return redirect()->route('api-keys.index')->with('newApiKey', $key);
     }
 

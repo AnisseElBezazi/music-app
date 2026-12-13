@@ -1,58 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Music App - TD Clé API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Projet du cours **Laravel - VueJS** (IIM).
 
-## About Laravel
+Le projet part du code vu en cours (repo [AntoineDrsl/cours-iim-07-12-2026](https://github.com/AntoineDrsl/cours-iim-07-12-2026), jour 4). J'y ai ajouté le **TD : Clé API**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 13 + Jetstream (Inertia)
+- Vue 3 (Options API) + Inertia.js
+- Tailwind CSS
+- MySQL
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Ce qui vient du cours
 
-## Learning Laravel
+- Liste des musiques avec lecture audio et recherche
+- Admin (middleware `IsAdmin`) : création, modification et suppression des musiques
+- Playlists : CRUD pour un utilisateur connecté, avec la table pivot `playlist_track`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Ce que j'ai fait pour le TD
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Consigne | Fichiers |
+|---|---|
+| Migration de la table `api_keys` | `database/migrations/2026_12_13_184846_create_api_keys_table.php` |
+| Model `ApiKey` : id, uuid, user_id, name, key, created_at, updated_at | `app/Models/ApiKey.php` (+ relation `apiKeys()` dans `User`) |
+| CRUD des clés API dans le dashboard (index, création, modification du nom, suppression) | `app/Http/Controllers/ApiKeyController.php`, `resources/js/Pages/ApiKeys/` |
+| Route API `GET /api/playlists` : les playlists du user avec leurs tracks en JSON | `routes/api.php`, `app/Http/Controllers/Api/PlaylistController.php` |
+| Middleware qui vérifie le header `x-api-key` et récupère le user | `app/Http/Middleware/CheckApiKey.php` |
+| Bonus : clé stockée hashée et affichée une seule fois | `ApiKeyController@store` + `HandleInertiaRequests` |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### La clé API
 
-## Agentic Development
+- La clé est une chaîne aléatoire de 64 caractères générée avec `Str::random(64)`.
+- En base, on ne stocke que son hash : `hash('sha256', $key)`.
+- Après la création, la clé en clair est envoyée une seule fois à la page avec `->with('newApiKey', $key)`. Elle est partagée dans `HandleInertiaRequests`, comme `isAdmin`. Si on recharge la page, elle n'est plus affichée.
+- J'ai utilisé `sha256` et pas `Hash::make()` : `Hash::make()` donne un résultat différent à chaque fois, donc on ne pourrait pas retrouver la clé avec un `where`.
+- Un utilisateur ne peut modifier ou supprimer que ses propres clés (sinon erreur 403).
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Le middleware `CheckApiKey`
+
+1. Pas de header `x-api-key` : erreur `401` « Clé API manquante. »
+2. On hashe la clé reçue et on cherche ce hash dans la table `api_keys`. Si on ne trouve rien : erreur `401` « Clé API invalide. »
+3. Sinon, on connecte le user de la clé avec `Auth::setUser()`, et le controller peut utiliser `$request->user()`.
+
+Comme `bootstrap/app.php` renvoie du JSON pour les routes `api/*`, les erreurs sont aussi en JSON.
+
+## Installation
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/AnisseElBezazi/music-app.git
+cd music-app
 
-php artisan boost:install
+composer install
+npm install
+
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Dans le `.env`, configurer la base MySQL et le disque des fichiers :
 
-## Contributing
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=music_app
+DB_USERNAME=root
+DB_PASSWORD=
+FILESYSTEM_DISK=public
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Puis :
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Le seeder crée un admin : `test@example.com` / `password`.
 
-## Security Vulnerabilities
+## Lancer le projet
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer run dev
+```
 
-## License
+Le site est sur http://localhost:8000
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Tester l'API
+
+1. Se connecter, puis aller dans **Dashboard → Clés API**.
+2. Créer une clé et la copier (elle ne sera plus affichée).
+3. Appeler l'API avec la clé dans le header `x-api-key` :
+
+```bash
+curl -H "x-api-key: MA_CLE" -H "Accept: application/json" http://localhost:8000/api/playlists
+```
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Tests du TD : `tests/Feature/ApiKeyTest.php` et `tests/Feature/ApiPlaylistTest.php`.

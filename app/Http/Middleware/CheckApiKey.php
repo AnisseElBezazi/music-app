@@ -23,7 +23,6 @@ class CheckApiKey
             abort(401, 'Clé API manquante.');
         }
 
-        // La clé est stockée hashée, on cherche donc le hash de la clé reçue
         $apiKey = ApiKey::where('key', hash('sha256', $key))->first();
 
         if (! $apiKey) {
