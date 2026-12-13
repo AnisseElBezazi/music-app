@@ -38,6 +38,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'isAdmin' => $request->user()?->admin,
+            'newApiKey' => fn () => $request->session()->get('newApiKey'),
         ];
     }
 }
