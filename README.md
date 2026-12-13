@@ -44,6 +44,13 @@ Le projet part du code vu en cours (repo [AntoineDrsl/cours-iim-07-12-2026](http
 
 Comme `bootstrap/app.php` renvoie du JSON pour les routes `api/*`, les erreurs sont aussi en JSON.
 
+## Prérequis
+
+- PHP >= 8.4
+- Composer
+- Node (avec npm)
+- MySQL (Wamp, Mamp, Laragon, Herd…) ou Docker
+
 ## Installation
 
 ```bash
@@ -121,3 +128,10 @@ php artisan test
 ```
 
 Tests du TD : `tests/Feature/ApiKeyTest.php` et `tests/Feature/ApiPlaylistTest.php`.
+
+## Points connus (venant du code de base du cours)
+
+- **Images et sons cassés sur la page Musiques** après le seed : la `TrackFactory` pointe vers des fichiers qui n'existent pas (`tracks/images/test.jpg`, `tracks/musics/test.mp3`). Pour avoir de vraies musiques, se connecter en admin et utiliser **Créer une musique**.
+- **2 tests en échec** : `users can authenticate using the login screen` et `new users can register`. Ils attendent une redirection vers `/dashboard` après la connexion, alors que le projet redirige vers `/` (`'home' => '/'` dans `config/fortify.php`).
+
+Ces deux points ne concernent pas le TD Clé API : tous ses tests passent.
