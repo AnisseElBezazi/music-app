@@ -43,13 +43,13 @@
                         </div>
                         <div>
                             <Link
-                                :href="route('api-keys.edit', { api_key: apiKey })"
+                                :href="route('api-keys.edit', { api_key: apiKey.uuid })"
                                 class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded mr-2"
                             >
                                 Modifier
                             </Link>
                             <Link
-                                :href="route('api-keys.destroy', { api_key: apiKey })"
+                                :href="route('api-keys.destroy', { api_key: apiKey.uuid })"
                                 class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
                                 as="button"
                                 method="delete"

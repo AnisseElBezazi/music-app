@@ -68,7 +68,7 @@
         },
         methods: {
             submit() {
-                this.form.put(route('api-keys.update', { api_key: this.apiKey }));
+                this.form.put(route('api-keys.update', { api_key: this.apiKey.uuid }));
             }
         }
     }
