@@ -46,4 +46,13 @@ curl -H "x-api-key: MA_CLE" -H "Accept: application/json" http://localhost:8000/
 php artisan test
 ```
 
-Les 2 tests de login/register qui échouent viennent du code de base (ils attendent `/dashboard` alors que le projet redirige vers `/`). Les images des musiques du seeder sont cassées aussi, la factory pointe vers des fichiers qui n'existent pas.
+## Autres changements
+
+En reprenant les diapos, j'ai aussi corrigé quelques points sur le code de base :
+
+- le seeder copie des images et des sons de démo (`database/seeders/files`) pour que les musiques s'affichent et se lisent
+- tri des musiques par titre (diapo 28) et `@click.stop` sur Modifier / Supprimer (diapo 30)
+- validation front dans les formulaires de musique (diapo 25)
+- `preventLazyLoading` dans `AppServiceProvider` (diapo 36)
+- `TrackTest` (diapo 37) et correction des 2 tests de login/register qui attendaient `/dashboard`
+- titre de la page de modification de playlist

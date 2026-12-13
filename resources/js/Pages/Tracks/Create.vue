@@ -106,8 +106,44 @@
         },
         methods: {
             submit() {
-                // this.$inertia.post(route('tracks.store'), this.form);
+                if (! this.validate()) {
+                    return;
+                }
+
                 this.form.post(route('tracks.store'));
+            },
+            validate() {
+                this.form.clearErrors();
+
+                if (! this.form.title) {
+                    this.form.setError('title', 'Le titre est obligatoire.');
+                } else if (this.form.title.length > 255) {
+                    this.form.setError('title', 'Le titre ne doit pas dépasser 255 caractères.');
+                }
+
+                if (! this.form.artist || this.form.artist.length < 2) {
+                    this.form.setError('artist', "L'artiste doit faire au moins 2 caractères.");
+                } else if (this.form.artist.length > 255) {
+                    this.form.setError('artist', "L'artiste ne doit pas dépasser 255 caractères.");
+                }
+
+                if (! this.form.image) {
+                    this.form.setError('image', "L'image est obligatoire.");
+                } else if (! this.form.image.type.startsWith('image/')) {
+                    this.form.setError('image', "Le fichier doit être une image.");
+                } else if (this.form.image.size > 1000 * 1024) {
+                    this.form.setError('image', "L'image ne doit pas dépasser 1 Mo.");
+                }
+
+                if (! this.form.music) {
+                    this.form.setError('music', 'La musique est obligatoire.');
+                } else if (! ['mp3', 'wav'].includes(this.form.music.name.split('.').pop().toLowerCase())) {
+                    this.form.setError('music', 'La musique doit être en mp3 ou wav.');
+                } else if (this.form.music.size > 1000 * 1024) {
+                    this.form.setError('music', 'La musique ne doit pas dépasser 1 Mo.');
+                }
+
+                return ! this.form.hasErrors;
             }
         }
     }

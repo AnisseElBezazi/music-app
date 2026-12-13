@@ -71,7 +71,28 @@
         },
         methods: {
             submit() {
+                if (! this.validate()) {
+                    return;
+                }
+
                 this.form.put(route('tracks.update', { track: this.track }));
+            },
+            validate() {
+                this.form.clearErrors();
+
+                if (! this.form.title) {
+                    this.form.setError('title', 'Le titre est obligatoire.');
+                } else if (this.form.title.length > 255) {
+                    this.form.setError('title', 'Le titre ne doit pas dépasser 255 caractères.');
+                }
+
+                if (! this.form.artist || this.form.artist.length < 2) {
+                    this.form.setError('artist', "L'artiste doit faire au moins 2 caractères.");
+                } else if (this.form.artist.length > 255) {
+                    this.form.setError('artist', "L'artiste ne doit pas dépasser 255 caractères.");
+                }
+
+                return ! this.form.hasErrors;
             }
         }
     }

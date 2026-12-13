@@ -4,7 +4,7 @@
         @click="play"
     >
       <div class="w-full h-1/2">
-        <img class="w-full h-full" :src="'storage/' + track.image">
+        <img class="w-full h-full" :src="'/storage/' + track.image">
       </div>
       <div class="px-6 py-4">
         <div class="font-bold text-xl mb-2">{{ track.title }}</div>
@@ -17,17 +17,19 @@
             <Link
                 v-if="$page.props.isAdmin"
                 :href="route('tracks.edit', { track: track })"
-                class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
+                class="inline-block bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded mr-2"
+                @click.stop
             >
                 Modifier
             </Link>
             <Link
                 v-if="$page.props.isAdmin"
                 :href="route('tracks.destroy', { track: track })"
-                class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                class="inline-block bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
                 as="button"
                 method="delete"
                 preserve-scroll
+                @click.stop
             >
                 Supprimer
             </Link>

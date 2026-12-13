@@ -1,7 +1,7 @@
 <template>
     <MusicLayout>
         <template #title>
-            Créer une playlist
+            Modifier la playlist {{ playlist.title }}
         </template>
 
         <template #action>

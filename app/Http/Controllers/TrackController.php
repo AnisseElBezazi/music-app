@@ -11,7 +11,7 @@ class TrackController extends Controller
 {
     public function index()
     {
-        $tracks = Track::where('display', true)->orderBy('created_at', 'DESC')->get();
+        $tracks = Track::where('display', true)->orderBy('title')->get();
 
         return Inertia::render('Tracks/Index', [
             'tracks' => $tracks,
