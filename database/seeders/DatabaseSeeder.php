@@ -26,6 +26,12 @@ class DatabaseSeeder extends Seeder
             'admin' => true,
         ]);
 
+        User::factory()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.com',
+            'admin' => true,
+        ]);
+
         foreach (File::files(database_path('seeders/files')) as $file) {
             $folder = $file->getExtension() === 'mp3' ? 'musics' : 'images';
             Storage::disk('public')->putFileAs('tracks/' . $folder, $file, $file->getFilename());

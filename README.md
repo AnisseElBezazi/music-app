@@ -24,7 +24,26 @@ npm run build
 composer run dev
 ```
 
-Le site est sur http://localhost:8000. Compte admin : `test@example.com` / `password`.
+Le site est sur http://localhost:8000.
+
+Comptes admin (mot de passe `password`) : `admin@example.com` et `test@example.com`.
+
+### Avec le dump SQL (au lieu de `migrate --seed`)
+
+Il y a aussi un dump de la base dans `database/dump/music_app.sql` (tables + 12 users dont les 2 admins + 50 musiques). Après avoir créé une base `music_app` vide :
+
+```bash
+mysql -u root -p music_app < database/dump/music_app.sql
+```
+
+Le dump ne contient que la base, il faut copier les images et sons de démo dans le storage :
+
+```bash
+mkdir -p storage/app/public/tracks/images storage/app/public/tracks/musics
+cp database/seeders/files/*.jpg storage/app/public/tracks/images/
+cp database/seeders/files/*.mp3 storage/app/public/tracks/musics/
+php artisan storage:link
+```
 
 ## Le TD
 
