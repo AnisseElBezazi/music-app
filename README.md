@@ -61,9 +61,7 @@ php artisan key:generate
 
 Le `.env` n'est pas dans le repo (il est dans le `.gitignore`), on le crée à partir de `.env.example` avec la commande `cp` ci-dessus.
 
-Il faut ensuite modifier **seulement deux choses**, le reste peut garder les valeurs par défaut.
-
-1. La base de données : remplacer `DB_CONNECTION=sqlite` et les lignes `# DB_...` en dessous par :
+Le `.env.example` est déjà configuré pour le projet :
 
 ```
 DB_CONNECTION=mysql
@@ -72,23 +70,21 @@ DB_PORT=3306
 DB_DATABASE=music_app
 DB_USERNAME=root
 DB_PASSWORD=
+
+FILESYSTEM_DISK=public
 ```
 
-`DB_USERNAME` et `DB_PASSWORD` sont ceux de ton MySQL (Wamp, Mamp, Laragon, Herd ou Docker). La base `music_app` n'a pas besoin d'exister : `php artisan migrate` propose de la créer.
+- `FILESYSTEM_DISK=public` permet d'accéder aux musiques et images uploadées sur `/storage`.
+- La base `music_app` n'a pas besoin d'exister : `php artisan migrate` propose de la créer.
+- `APP_KEY` est remplie par `php artisan key:generate` et `APP_URL` vaut déjà `http://localhost:8000`.
 
-Si tu n'as pas MySQL, tu peux en lancer un avec Docker, et mettre alors `DB_PASSWORD=secret` :
+La seule chose à adapter si besoin : `DB_USERNAME` et `DB_PASSWORD`, qui doivent correspondre à ton MySQL (Wamp, Mamp, Laragon, Herd ou Docker).
+
+Si tu n'as pas MySQL, tu peux en lancer un avec Docker, et mettre alors `DB_PASSWORD=secret` dans le `.env` :
 
 ```bash
 docker run -d --name music-app-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 mysql:8.4
 ```
-
-2. Le disque des fichiers (pour que les musiques et images uploadées soient accessibles sur `/storage`) :
-
-```
-FILESYSTEM_DISK=public
-```
-
-`APP_KEY` est remplie automatiquement par `php artisan key:generate` et `APP_URL` vaut déjà `http://localhost:8000`.
 
 ### Base de données et fichiers
 
