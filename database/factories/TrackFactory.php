@@ -22,8 +22,8 @@ class TrackFactory extends Factory
             'uuid' => 'trk-' . Str::uuid(),
             'title' => fake()->sentence(3),
             'artist' => fake()->name(),
-            'music' => 'tracks/musics/test.mp3',
-            'image' => 'tracks/images/test.jpg',
+            'music' => 'tracks/musics/test-' . fake()->numberBetween(1, 5) . '.mp3',
+            'image' => 'tracks/images/test-' . fake()->numberBetween(1, 5) . '.jpg',
             'display' => fake()->boolean(90),
             'plays_count' => fake()->numberBetween(0, 10000),
         ];
