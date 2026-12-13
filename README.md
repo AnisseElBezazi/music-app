@@ -57,7 +57,13 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Dans le `.env`, configurer la base MySQL et le disque des fichiers :
+### Configurer le `.env`
+
+Le `.env` n'est pas dans le repo (il est dans le `.gitignore`), on le crée à partir de `.env.example` avec la commande `cp` ci-dessus.
+
+Il faut ensuite modifier **seulement deux choses**, le reste peut garder les valeurs par défaut.
+
+1. La base de données : remplacer `DB_CONNECTION=sqlite` et les lignes `# DB_...` en dessous par :
 
 ```
 DB_CONNECTION=mysql
@@ -66,14 +72,30 @@ DB_PORT=3306
 DB_DATABASE=music_app
 DB_USERNAME=root
 DB_PASSWORD=
+```
+
+`DB_USERNAME` et `DB_PASSWORD` sont ceux de ton MySQL (Wamp, Mamp, Laragon, Herd ou Docker). La base `music_app` n'a pas besoin d'exister : `php artisan migrate` propose de la créer.
+
+Si tu n'as pas MySQL, tu peux en lancer un avec Docker, et mettre alors `DB_PASSWORD=secret` :
+
+```bash
+docker run -d --name music-app-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 mysql:8.4
+```
+
+2. Le disque des fichiers (pour que les musiques et images uploadées soient accessibles sur `/storage`) :
+
+```
 FILESYSTEM_DISK=public
 ```
 
-Puis :
+`APP_KEY` est remplie automatiquement par `php artisan key:generate` et `APP_URL` vaut déjà `http://localhost:8000`.
+
+### Base de données et fichiers
 
 ```bash
 php artisan migrate --seed
 php artisan storage:link
+npm run build
 ```
 
 Le seeder crée un admin : `test@example.com` / `password`.
